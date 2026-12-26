@@ -1,0 +1,57 @@
+# Development environment
+__pycache__/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+env_memo/
+.DS_Store
+.venv/
+node_modules/
+.env
+.env.*
+!.env.example
+AGENTS.md
+
+# Private recordings and local analysis data
+/experiments/
+/recordings/
+/outputs/
+/exports/
+/datasets/
+/studio/
+
+# Audio files
+*.[Aa][Aa][Cc]
+*.[Ww][Mm][Aa]
+*.[Cc][Aa][Ff]
+*.[Ww][Aa][Vv][Ee]
+*.3[Gg][Pp]
+*.[Ww][Aa][Vv]
+*.[Ff][Ll][Aa][Cc]
+*.[Oo][Gg][Gg]
+*.[Oo][Gg][Aa]
+*.[Oo][Pp][Uu][Ss]
+*.[Mm][Pp]3
+*.[Mm]4[Aa]
+*.[Aa][Ii][Ff]
+*.[Aa][Ii][Ff][Ff]
+*.[Aa][Mm][Rr]
+
+# Video files
+*.[Aa][Vv][Ii]
+*.[Mm]4[Vv]
+*.[Mm][Kk][Vv]
+*.[Mm][Oo][Vv]
+*.[Mm][Pp]4
+*.[Oo][Gg][Vv]
+*.[Ww][Ee][Bb][Mm]
+*.[Mm][Pp][Ee][Gg]
+*.[Mm][Pp][Gg]
+
+# Local analysis arrays and reports
+*.[Nn][Pp][Yy]
+*.[Nn][Pp][Zz]
+*.[Cc][Ss][Vv]
+*.[Pp][Dd][Ff]
+*.[Pp][Nn][Gg]
