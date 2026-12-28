@@ -40,6 +40,19 @@ async function run(engine){
   assert.equal(await p.getAttribute('#gain-up','aria-label'),'再生音量を3 dB上げる');
   assert.ok(await p.locator('#gain-up').boundingBox().then(b=>b.width>=44&&b.height>=44));
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  // The zoom buttons must stay on one row, regardless of toolbar wrapping.
+  for(const lang of ['ja','en']){
+   await p.click('#'+lang);
+   for(const width of [390, 768, 1000, 1260, 1600]){
+    await p.setViewportSize({width,height:844});
+    const boxes=await Promise.all(['minus','plus','all'].map(id=>p.locator('#'+id).boundingBox()));
+    assert.ok(boxes.every(Boolean));
+    for(const box of boxes)near(box.y,boxes[0].y,1,'zoom button row');
+   }
+  }
+  await p.setViewportSize({width:390,height:844});
+  await p.click('#ja');
+  console.log('Zoom control group stays together: PASS');
   for(let i=0;i<8;i++)await click('up');
   assert.equal(await label(),'+24 dB');assert.ok(await p.locator('#gain-up').isDisabled());
   for(let i=0;i<16;i++)await click('down');
