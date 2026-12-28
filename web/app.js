@@ -1,4 +1,4 @@
-import { text, LANGUAGE_CHANGE } from './language.js'
+import { text, LANGUAGE_CHANGE } from './language.js?v=gain1'
 import { downloadWav, encodeWav } from './wav.js'
 import { describe } from './metrics.js'
 import { cursor, setup, show, playbackRange } from './plots.js?v=loop1'
@@ -69,10 +69,35 @@ function analyze(kind){
  }
 }
 let animation, playbackRate=1, playbackOffset=0
-let mediaPlayer, mediaUrl, mediaBuffer, mediaKey, mediaStart=0
+let mediaPlayer, mediaSource, mediaUrl, mediaBuffer, mediaKey, mediaStart=0
+let playbackGain, gainDb=0
+const MIN_GAIN_DB=-24, MAX_GAIN_DB=24, GAIN_STEP_DB=3
+const gainLinear=db=>10**(db/20)
+function gainNode(){
+ if(!playbackGain){
+   playbackGain=audio.createGain()
+   playbackGain.gain.value=gainLinear(gainDb)
+   playbackGain.connect(audio.destination)
+ }
+ return playbackGain
+}
+function setGain(db){
+ gainDb=Math.min(MAX_GAIN_DB,Math.max(MIN_GAIN_DB,db))
+ const label=(gainDb>0?'+':'')+gainDb+' dB'
+ $('gain-reset').textContent=label
+ $('gain-value').textContent=label
+ $('gain-down').disabled=gainDb===MIN_GAIN_DB
+ $('gain-up').disabled=gainDb===MAX_GAIN_DB
+ if(playbackGain){
+   const now=audio.currentTime, param=playbackGain.gain
+   param.cancelScheduledValues(now)
+   param.setTargetAtTime(gainLinear(gainDb),now,.005)
+ }
+}
 let activeRange
 function releaseMedia(){
  if(mediaPlayer){mediaPlayer.pause();mediaPlayer.removeAttribute('src');mediaPlayer.load()}
+ if(mediaSource){mediaSource.disconnect();mediaSource=null}
  if(mediaUrl)URL.revokeObjectURL(mediaUrl)
  mediaPlayer=mediaUrl=mediaBuffer=mediaKey=null
 }
@@ -89,6 +114,8 @@ function pitchPlayer(r){
    mediaPlayer=new Audio()
    mediaPlayer.preload='auto'
    mediaUrl=URL.createObjectURL(new Blob([encodeWav(buffer.getChannelData(0).subarray(r.first,r.last),buffer.sampleRate)],{type:'audio/wav'}))
+   mediaSource=audio.createMediaElementSource(mediaPlayer)
+   mediaSource.connect(gainNode())
    mediaPlayer.src=mediaUrl
    mediaBuffer=buffer;mediaKey=key;mediaStart=r.left
  }
@@ -118,7 +145,7 @@ function pause(update=true){
    source=null
    previous.onended=null
    if(previous===mediaPlayer){previous.pause();previous.onerror=null}
-   else previous.stop()
+   else {previous.stop();previous.disconnect()}
    if(update)display()
  }
  $('play').textContent='▶'
@@ -127,7 +154,8 @@ function play(){
  if(!buffer||$('controls').hidden)return
  const r=activeRange=bounds()
  if(time<r.left||time>=r.right)time=r.left
- const ended=player=>{if(source!==player)return;source=null;cancelAnimationFrame(animation);time=r.right;display();pause()}
+ const ended=player=>{if(source!==player)return;if(player!==mediaPlayer)player.disconnect();source=null;cancelAnimationFrame(animation);time=r.right;display();pause()}
+ const resumed=audio.resume()
  if($('preserve-pitch').checked && playbackRate!==1){
    const player=pitchPlayer(r)
    player.preservesPitch=true
@@ -140,18 +168,19 @@ function play(){
    const failed=e=>{if(source!==player)return;pause();status('error',' · '+e)}
    player.onerror=()=>failed(player.error?.message||'Media playback failed')
    $('play').textContent='Ⅱ'
+   resumed.catch(failed)
    player.play().catch(failed)
    tick()
    return
  }
- audio.resume()
  const player=source=audio.createBufferSource()
  player.buffer=buffer
  player.playbackRate.value=playbackRate
  player.loop=r.loop
  player.loopStart=r.left;player.loopEnd=r.right
- player.connect(audio.destination)
+ player.connect(gainNode())
  player.onended=()=>ended(player)
+ resumed.catch(e=>{if(source===player){pause();status('error',' · '+e)}})
  playbackOffset=time
  start=audio.currentTime
  if(r.loop)player.start(start,time)
@@ -182,6 +211,7 @@ function begin(){
  releaseMedia()
  lock(true)
  audio??=new AudioContext()
+ setGain(0)
  return audio.resume()
 }
 function info(name,channels,extra=''){
@@ -291,6 +321,10 @@ $('download-wav').onclick=()=>{
  try{downloadWav(buffer.getChannelData(0),buffer.sampleRate)}catch(e){fail(e)}
 }
 $('play').onclick=()=>source?pause():play()
+$('gain-down').onclick=()=>setGain(gainDb-GAIN_STEP_DB)
+$('gain-up').onclick=()=>setGain(gainDb+GAIN_STEP_DB)
+$('gain-reset').onclick=()=>setGain(0)
+setGain(0)
 $('seek').oninput=e=>seek(+e.target.value)
 $('speed').onchange=e=>{
  const playing=Boolean(source)
