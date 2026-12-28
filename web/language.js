@@ -1,5 +1,5 @@
 // Compatibility adapter for main.js and existing plot modules.
-import { text, updateLanguage, LANGUAGE_CHANGE } from './i18n.js';
+import { text, updateLanguage, LANGUAGE_CHANGE } from './i18n.js?v=gain1';
 export { text, LANGUAGE_CHANGE };
 export function tr(pair) {
   const [ja, en] = pair.split('|');
