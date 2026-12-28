@@ -2,6 +2,11 @@
 const messages = {
   "ja": {
     "preservePitch": "音程を維持",
+    "playbackGain": "再生音量",
+    "gainDown": "再生音量を3 dB下げる",
+    "gainUp": "再生音量を3 dB上げる",
+    "gainReset": "再生音量を0 dBに戻す",
+    "gainWarning": "再生専用のゲインです。上げすぎると音が歪む場合があります。",
     "loopRange": "区間ループ",
     "deviceOnly": "ファイルは端末内で処理",
     "introduction": "音響特徴量の可視化・解析・検証",
@@ -28,6 +33,11 @@ const messages = {
   },
   "en": {
     "preservePitch": "Preserve pitch",
+    "playbackGain": "Volume",
+    "gainDown": "Decrease playback gain by 3 dB",
+    "gainUp": "Increase playback gain by 3 dB",
+    "gainReset": "Reset playback gain to 0 dB",
+    "gainWarning": "Playback gain only. Excessive gain may cause clipping.",
     "loopRange": "Loop range",
     "deviceOnly": "Files processed locally",
     "introduction": "Acoustic feature visualization, analysis, and validation",
