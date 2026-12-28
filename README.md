@@ -32,6 +32,7 @@ The workbench is intended to be applicable to a broad range of audio sources, in
 - PCM waveform, level, eight-band power and share, spectral centroid, flatness, spectral change, rise, score, and detected attack positions on a shared timeline.
 - Synchronized playback cursor, click-to-seek, zoom, and draggable time-range selection.
 - Playback at 0.25×, 0.5×, 0.75×, 1×, 1.5×, and 2×, with optional pitch preservation.
+- Playback gain from −24 to +24 dB in 3 dB steps, with one-tap reset to 0 dB; applies to both pitch modes. New recordings reset the gain. Positive gain may clip.
 - Optional loop playback of the selected range, including the full recording. Looping and pitch preservation are enabled by default.
 - User-initiated export of microphone PCM as mono IEEE float32 WAV.
 - Japanese and English interface.
@@ -46,7 +47,7 @@ python3 -m http.server 8147 --bind 127.0.0.1 --directory web
 
 Open http://127.0.0.1:8147/ in a browser. No Python package installation is needed for browser analysis. Microphone access requires browser permission and a secure context (localhost is supported).
 
-Choose a file or use the microphone. After analysis, select a time range using the lower range control, seek using the upper control or a plot, and adjust playback speed, pitch preservation, and looping as needed. The full-range button resets the range without changing the loop setting.
+Choose a file or use the microphone. After analysis, select a time range using the lower range control, seek using the upper control or a plot, and adjust playback speed, playback volume, pitch preservation, and looping as needed. The full-range button resets the range without changing the loop setting.
 
 ## Analysis and Limitations
 
@@ -59,6 +60,8 @@ Audio and results are held in device memory, not uploaded to a server. Long reco
 ## Validation
 
 On 2026-12-26, Chromium 159.0.8154.113 and Playwright WebKit 27.2 passed playback-control tests, including all six speeds, loop/stop behavior, pitch-mode switching, and resizing. Batch and stream outputs matched within each browser for 10-second and 300-second synthetic inputs. Microphone PCM, exported WAV PCM, reloaded PCM, and all eleven analysis output arrays matched in the tested recordings in both browsers.
+
+The playback-gain checks can be run with `node tests/gain-unit.cjs` (mock Web Audio) and `node tests/gain.cjs chromium webkit` (real browser and the existing `build/test.wav` fixture).
 
 See [validation notes (Japanese)](docs/validation.md) for conditions, results, and limitations. Playwright WebKit results do not establish compatibility with all Safari versions or devices.
 
