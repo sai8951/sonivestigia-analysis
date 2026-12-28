@@ -327,3 +327,13 @@ canvas.cursor { background:linear-gradient(var(--dot),var(--dot)) var(--x) 0 / 2
 #controls #loop-range:checked::after { left:18px; background:white; }
 #loop-range:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 #pitch-option { margin-right:0; }
+
+/* Playback gain is separate from the zoom controls. Keep it together on narrow screens. */
+#gain-control { display:inline-flex; align-items:center; flex:none; gap:4px; color:var(--accent); font-size:13px; white-space:nowrap; }
+#controls #gain-control button { min-width:44px; min-height:44px; padding:6px 8px; }
+#controls #gain-reset { min-width:70px; font:12px ui-monospace,monospace; }
+#gain-control button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* Keep zoom out, zoom in, and fit together when the toolbar wraps. */
+#zoom-control { display:inline-flex; align-items:center; flex:none; gap:5px; white-space:nowrap; }
