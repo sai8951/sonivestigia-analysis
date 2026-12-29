@@ -1,5 +1,7 @@
 # Sonivestigia Analysis
 
+Part of the [Sonivestigia Project](https://sai8951.github.io/sonivestigia-project/).
+
 An interactive audio analysis and visualization workbench for [Sonivestigia](https://github.com/sai8951/sonivestigia), with synchronized playback, acoustic feature inspection, and algorithm validation.
 
 **Status: Working local prototype — not yet released.**
